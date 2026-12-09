@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="倒數記帳" />
   <meta name="theme-color" content="#FAF8F5" />
 
-  <!-- SVG 圖示與動態 PWA Manifest（不使用 base64） -->
+  <!-- SVG 圖示與動態 PWA Manifest -->
   <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23A7F3D0'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='%23FAF8F5' stroke='%231E293B' stroke-width='8'/%3E%3Ctext x='90' y='88' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='44' fill='%231E293B'%3E14K%3C/text%3E%3Crect x='36' y='112' width='108' height='22' rx='11' fill='%23BAE6FD' stroke='%231E293B' stroke-width='6'/%3E%3Crect x='36' y='112' width='72' height='22' rx='11' fill='%23A7F3D0' stroke='%231E293B' stroke-width='6'/%3E%3C/svg%3E" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23A7F3D0'/%3E%3Crect x='16' y='16' width='148' height='148' rx='32' fill='%23FAF8F5' stroke='%231E293B' stroke-width='8'/%3E%3Ctext x='90' y='90' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='44' fill='%231E293B'%3E14K%3C/text%3E%3Crect x='36' y='114' width='108' height='22' rx='11' fill='%23BAE6FD' stroke='%231E293B' stroke-width='6'/%3E%3Crect x='36' y='114' width='72' height='22' rx='11' fill='%23A7F3D0' stroke='%231E293B' stroke-width='6'/%3E%3C/svg%3E" />
   <link rel="manifest" href="data:application/manifest+json;utf8,%7B%22name%22%3A%2214%2C000%20%E5%80%92%E6%95%B8%E8%A8%98%E5%B8%B3%22%2C%22short_name%22%3A%22%E5%80%92%E6%95%B8%E8%A8%98%E5%B8%B3%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF8F5%22%2C%22theme_color%22%3A%22%23FAF8F5%22%7D" />
@@ -46,7 +46,6 @@
   </script>
 
   <style>
-    /* 基礎安全區域與觸控優化（專為 iPhone 16 設計） */
     :root {
       --ink: #1E293B;
       --cream: #FAF8F5;
@@ -66,12 +65,10 @@
       background-size: 20px 20px;
     }
 
-    /* 等寬數字，避免金額變動時左右抖動 */
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Pastel Neo-Brutalism 卡片與按鈕硬陰影 */
     .neo-card {
       border: 2px solid var(--ink);
       box-shadow: 3px 3px 0px var(--ink);
@@ -117,7 +114,12 @@
       transform: translate(1px, 1px);
       box-shadow: 1px 1px 0px var(--ink);
     }
-    /* 彈窗與吐司動畫（避免在 iOS fixed 彈窗保留 transform 導致虛擬鍵盤觸控卡死） */
+
+    .progress-fill {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    /* 彈窗淡入（不使用 transform，避免在 iOS 虛擬鍵盤彈出時造成觸控凍結） */
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -131,10 +133,10 @@
       animation: fadeIn 0.14s ease-out;
     }
 
-    /* 彈窗開啟時鎖定背景捲動，確保在 iPhone 滑動彈窗不卡頓 */
+    /* 彈窗開啟時僅鎖定背景捲動，保留彈窗內部的輸入與觸控流暢度 */
+    html.modal-open,
     body.modal-open {
       overflow: hidden;
-      touch-action: none;
     }
 
     .modal-scroll-area {
@@ -152,7 +154,6 @@
       cursor: pointer;
     }
 
-    /* 隱藏捲軸但維持流暢滑動 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -169,7 +170,6 @@
 
     <!-- 1. 頂部月份切換列與設定按鈕 -->
     <header class="flex items-center justify-between pt-1">
-      <!-- 月份切換器 -->
       <div class="flex items-center gap-2">
         <button id="prev-month-btn" type="button" aria-label="上個月"
           class="neo-btn w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-ink">
@@ -180,7 +180,7 @@
 
         <button id="month-label-btn" type="button" title="點擊回到本月"
           class="neo-btn h-10 px-4 rounded-2xl bg-white flex items-center gap-1.5 font-bold text-[15px] tracking-wide">
-          <span id="current-month-text">2026年 11月</span>
+          <span id="current-month-text">2026年 12月</span>
           <span id="back-to-today-badge" class="hidden text-[11px] bg-goose border border-ink px-1.5 py-0.5 rounded-lg font-bold">回本月</span>
         </button>
 
@@ -192,7 +192,6 @@
         </button>
       </div>
 
-      <!-- 設定齒輪按鈕 -->
       <button id="open-settings-btn" type="button" aria-label="設定與資料備份"
         class="neo-btn w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-ink">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -204,7 +203,6 @@
 
     <!-- 2. 倒數餘額主視覺卡片 (Hero Card) -->
     <section id="hero-card" class="neo-card-lg rounded-[22px] p-5 bg-[#ECFDF5] transition-colors duration-300">
-      <!-- 卡片頂部標籤與狀態膠囊 -->
       <div class="flex items-center justify-between gap-2 mb-1">
         <div class="flex items-center gap-2">
           <span id="hero-title-label" class="text-sm font-bold text-ink/80">本月剩餘</span>
@@ -217,7 +215,6 @@
         </span>
       </div>
 
-      <!-- 超大剩餘金額數字 -->
       <div class="my-2 flex items-baseline gap-1.5">
         <span id="remaining-amount" class="text-[46px] leading-none font-black tracking-tight tabular-nums text-ink">
           $14,000
@@ -237,21 +234,18 @@
 
       <!-- 三欄精簡數據總覽 -->
       <div class="grid grid-cols-3 gap-2.5">
-        <!-- 已花費 -->
         <div class="bg-white/90 border-2 border-ink rounded-2xl p-2.5 text-center">
           <div class="text-[11px] font-bold text-ink/65">已花費</div>
           <div id="stat-spent" class="text-[16px] font-black tabular-nums mt-0.5 text-ink">$0</div>
           <div id="stat-spent-sub" class="text-[10px] font-bold text-ink/50 mt-0.5">0 筆</div>
         </div>
 
-        <!-- 今日花費 (歷史月份顯示當月筆數或單筆平均) -->
         <div class="bg-white/90 border-2 border-ink rounded-2xl p-2.5 text-center">
           <div id="stat-today-label" class="text-[11px] font-bold text-ink/65">今日花費</div>
           <div id="stat-today" class="text-[16px] font-black tabular-nums mt-0.5 text-ink">$0</div>
           <div id="stat-today-sub" class="text-[10px] font-bold text-ink/50 mt-0.5">今天</div>
         </div>
 
-        <!-- 剩餘日均 -->
         <div class="bg-white/90 border-2 border-ink rounded-2xl p-2.5 text-center">
           <div id="stat-daily-label" class="text-[11px] font-bold text-ink/65">剩餘日均</div>
           <div id="stat-daily" class="text-[16px] font-black tabular-nums mt-0.5 text-ink">$0</div>
@@ -260,10 +254,10 @@
       </div>
     </section>
 
-    <!-- 3. 極速記帳輸入卡 (專為 iPhone 單手拇指操作優化) -->
+    <!-- 3. 極速記帳輸入卡 -->
     <section class="neo-card rounded-[22px] bg-white p-4">
       <form id="expense-form" class="space-y-3.5" autocomplete="off" novalidate>
-        <!-- 大字金額輸入欄（字體 30px 防止 iOS Safari 自動縮放，inputmode="numeric" 秒開純數字鍵盤） -->
+        <!-- 大字金額輸入欄 -->
         <div>
           <label for="amount-input" class="sr-only">花費金額</label>
           <div class="relative flex items-center bg-cream border-2 border-ink rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky transition-colors">
@@ -277,7 +271,6 @@
               maxlength="7"
               class="w-full bg-transparent text-[30px] leading-tight font-black tabular-nums text-ink placeholder:text-ink/25 focus:outline-none"
             />
-            <!-- 清除金額小按鈕（有輸入時顯示） -->
             <button id="clear-amount-btn" type="button" aria-label="清除金額"
               class="hidden ml-2 w-7 h-7 rounded-full bg-ink/10 text-ink/70 flex items-center justify-center text-sm font-bold shrink-0">
               ✕
@@ -285,16 +278,14 @@
           </div>
         </div>
 
-        <!-- 一鍵分類膠囊（可點選或取消，不強制選擇） -->
+        <!-- 一鍵分類膠囊 -->
         <div>
-          <div id="category-pills" class="flex flex-wrap gap-2" role="group" aria-label="消費分類">
-            <!-- 由 JS 動態產生 7 個分類按鈕 -->
-          </div>
+          <div id="category-pills" class="flex flex-wrap gap-2" role="group" aria-label="消費分類"></div>
         </div>
 
-        <!-- 簡短備註 + 精簡日期選擇器（預設今天） -->
+        <!-- 簡短備註 + 精簡日期選擇器 -->
         <div class="flex items-center gap-2">
-          <div class="flex-1">
+          <div class="flex-1 min-w-0">
             <label for="note-input" class="sr-only">備註</label>
             <input
               id="note-input"
@@ -306,128 +297,129 @@
             />
           </div>
 
-          <!-- 精簡日期選擇器：不佔空間，點一下即可補記過去日期 -->
           <div class="relative shrink-0 overflow-hidden rounded-2xl">
             <div id="date-display-pill"
               class="h-11 px-3 rounded-2xl bg-cream border-2 border-ink flex items-center gap-1 text-sm font-bold text-ink select-none">
-  <!-- 編輯單筆消費 Modal（專為 iPhone 鍵盤彈出最佳化：頂部對齊 + visualViewport 動態高度 + 固定頂底按鈕） -->
-  <div id="edit-modal" class="hidden fixed inset-x-0 top-0 z-40 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-ink/50 animate-backdrop" style="height: 100dvh;">
-    <div class="neo-card-lg animate-modal w-full max-w-[428px] max-h-full rounded-[24px] bg-cream flex flex-col overflow-hidden" style="margin-top: max(6px, env(safe-area-inset-top));">
-      <!-- 固定頂部列：即使鍵盤展開也能一鍵儲存或關閉 -->
-      <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b-2 border-ink/10 shrink-0">
-        <h3 class="text-lg font-black text-ink">編輯這筆花費</h3>
-        <div class="flex items-center gap-2">
-          <button id="quick-save-edit-btn" type="submit" form="edit-expense-form"
-            class="neo-pill h-9 px-3.5 rounded-xl bg-sky text-ink font-black text-sm">
-            儲存
-          </button>
-          <button id="close-edit-modal-btn" type="button" aria-label="關閉"
-            class="neo-pill w-9 h-9 rounded-xl bg-white flex items-center justify-center font-black">✕</button>
-        </div>
-      </div>
-
-      <!-- 可平滑捲動的表單內容區：將備註移到最上方緊鄰金額，避免被 iPhone 鍵盤遮擋 -->
-      <form id="edit-expense-form" class="modal-scroll-area flex-1 overflow-y-auto px-5 py-4 space-y-3.5" autocomplete="off" novalidate>
-        <input type="hidden" id="edit-id" />
-
-        <!-- 金額 -->
-        <div>
-          <label for="edit-amount" class="block text-xs font-bold text-ink/70 mb-1">金額 (NT$)</label>
-          <input id="edit-amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" enterkeyhint="next"
-            class="w-full h-12 px-3.5 rounded-2xl bg-white border-2 border-ink text-2xl font-black tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-sky" />
-        </div>
-
-        <!-- 備註（移至高優先位置，補記歷史紀錄備註更順手） -->
-        <div>
-          <label for="edit-note" class="block text-xs font-bold text-ink/70 mb-1">備註</label>
-          <input id="edit-note" type="text" maxlength="50" enterkeyhint="done" placeholder="輸入備註（選填，如：買午餐）"
-            class="w-full h-11 px-3.5 rounded-2xl bg-white border-2 border-ink text-[16px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-sky" />
-        </div>
-
-        <!-- 分類 -->
-        <div>
-          <span class="block text-xs font-bold text-ink/70 mb-1.5">分類</span>
-          <div id="edit-category-pills" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- 日期 -->
-        <div>
-          <label for="edit-date" class="block text-xs font-bold text-ink/70 mb-1">日期</label>
-          <div class="relative overflow-hidden rounded-2xl">
-            <div class="w-full h-11 px-3.5 rounded-2xl bg-white border-2 border-ink flex items-center justify-between text-[16px] font-bold text-ink">
-              <span id="edit-date-display" class="tabular-nums">2026-11-25</span>
               <span>📅</span>
+              <span id="date-display-text" class="tabular-nums">今天</span>
             </div>
-            <input id="edit-date" type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <input id="date-input" type="date" aria-label="選擇消費日期"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
           </div>
         </div>
-      </form>
 
-      <!-- 固定底部操作列 -->
-      <div class="flex items-center gap-2.5 px-5 py-3.5 border-t-2 border-ink/10 bg-cream shrink-0">
-        <button id="delete-in-modal-btn" type="button"
-          class="neo-btn h-12 px-4 rounded-2xl bg-coral text-ink font-black text-sm shrink-0">
-          刪除
+        <!-- 主扣款按鈕 -->
+        <button id="submit-expense-btn" type="submit"
+          class="neo-btn w-full h-[52px] rounded-2xl bg-sky text-ink font-black text-[17px] tracking-wide flex items-center justify-center gap-2">
+          <span>💸</span>
+          <span>扣款記一筆</span>
         </button>
-        <button id="submit-edit-btn" type="submit" form="edit-expense-form"
-          class="neo-btn flex-1 h-12 rounded-2xl bg-sky text-ink font-black text-base">
-          儲存變更
+      </form>
+    </section>
+
+    <!-- 4. 本月明細與分類統計 -->
+    <section class="space-y-3 pt-1">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[16px] font-black text-ink">消費明細</h2>
+          <span id="list-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white border-2 border-ink tabular-nums">
+            0 筆
+          </span>
+        </div>
+
+        <button id="toggle-summary-btn" type="button"
+          class="hidden neo-pill h-8 px-3 rounded-full bg-white text-xs font-bold text-ink flex items-center gap-1">
+          <span>📊</span>
+          <span id="toggle-summary-text">分類統計</span>
         </button>
       </div>
+
+      <!-- 可收合分類佔比卡片 -->
+      <div id="category-summary-card" class="hidden neo-card rounded-[20px] bg-white p-4 space-y-2.5">
+        <div class="text-xs font-black text-ink/70">本月各分類花費佔比</div>
+        <div id="category-summary-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 依日期分組的明細列表 -->
+      <div id="expense-list-container" class="space-y-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- 底部浮動 Toast 提示（含復原按鈕） -->
+  <div id="toast-container"
+    class="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 pointer-events-none opacity-0 translate-y-4 transition-all duration-200"
+    style="padding-bottom: env(safe-area-inset-bottom);">
+    <div id="toast-pill" class="neo-card-lg pointer-events-none bg-ink text-cream rounded-2xl px-4 py-3 flex items-center gap-3 max-w-[428px] w-full justify-between">
+      <span id="toast-message" class="text-sm font-bold leading-snug"></span>
+      <button id="toast-undo-btn" type="button"
+        class="hidden shrink-0 px-3 py-1 rounded-xl bg-goose text-ink text-xs font-black border-2 border-cream active:scale-95 transition-transform">
+        復原
+      </button>
     </div>
   </div>
 
-  <!-- 設定與資料安全 Modal -->
-  <div id="settings-modal" class="hidden fixed inset-x-0 top-0 z-40 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-ink/50 animate-backdrop" style="height: 100dvh;">
-    <div class="neo-card-lg animate-modal modal-scroll-area w-full max-w-[428px] max-h-full rounded-[24px] bg-cream p-5 space-y-5 overflow-y-auto" style="margin-top: max(6px, env(safe-area-inset-top));">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-ink">編輯這筆花費</h3>
-        <button id="close-edit-modal-btn" type="button" aria-label="關閉"
-          class="neo-pill w-9 h-9 rounded-xl bg-white flex items-center justify-center font-black">✕</button>
-      </div>
-
-      <form id="edit-expense-form" class="space-y-3.5" autocomplete="off">
+  <!-- 編輯單筆消費 Modal（專為 iPhone 16 鍵盤彈出最佳化） -->
+  <div id="edit-modal" class="hidden fixed inset-x-0 top-0 z-40 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-ink/50 animate-backdrop" style="height: 100dvh;">
+    <div class="neo-card-lg animate-modal w-full max-w-[428px] max-h-full rounded-[24px] bg-cream flex flex-col overflow-hidden" style="margin-top: max(6px, env(safe-area-inset-top));">
+      <form id="edit-expense-form" class="flex flex-col flex-1 min-h-0" autocomplete="off" novalidate>
         <input type="hidden" id="edit-id" />
 
-        <!-- 金額 -->
-        <div>
-          <label for="edit-amount" class="block text-xs font-bold text-ink/70 mb-1">金額 (NT$)</label>
-          <input id="edit-amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7"
-            class="w-full h-12 px-3.5 rounded-2xl bg-white border-2 border-ink text-2xl font-black tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-sky" />
-        </div>
-
-        <!-- 分類 -->
-        <div>
-          <span class="block text-xs font-bold text-ink/70 mb-1.5">分類</span>
-          <div id="edit-category-pills" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- 備註 -->
-        <div>
-          <label for="edit-note" class="block text-xs font-bold text-ink/70 mb-1">備註</label>
-          <input id="edit-note" type="text" maxlength="30" placeholder="備註（選填）"
-            class="w-full h-11 px-3.5 rounded-2xl bg-white border-2 border-ink text-[16px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-sky" />
-        </div>
-
-        <!-- 日期 -->
-        <div>
-          <label for="edit-date" class="block text-xs font-bold text-ink/70 mb-1">日期</label>
-          <div class="relative">
-            <div class="w-full h-11 px-3.5 rounded-2xl bg-white border-2 border-ink flex items-center justify-between text-[16px] font-bold text-ink">
-              <span id="edit-date-display" class="tabular-nums">2026-11-25</span>
-              <span>📅</span>
-            </div>
-            <input id="edit-date" type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+        <!-- 固定頂部列：鍵盤展開時也能一鍵儲存或關閉 -->
+        <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-3 border-b-2 border-ink/10 shrink-0">
+          <h3 class="text-lg font-black text-ink">編輯這筆花費</h3>
+          <div class="flex items-center gap-2">
+            <button id="quick-save-edit-btn" type="submit"
+              class="neo-pill h-9 px-3.5 rounded-xl bg-sky text-ink font-black text-sm">
+              儲存
+            </button>
+            <button id="close-edit-modal-btn" type="button" aria-label="關閉"
+              class="neo-pill w-9 h-9 rounded-xl bg-white flex items-center justify-center font-black">✕</button>
           </div>
         </div>
 
-        <!-- 操作按鈕 -->
-        <div class="flex items-center gap-2.5 pt-2">
+        <!-- 可平滑捲動的表單內容區：金額與備註置於最上方避免被鍵盤遮擋 -->
+        <div class="modal-scroll-area flex-1 overflow-y-auto px-5 py-4 space-y-3.5">
+          <!-- 金額 -->
+          <div>
+            <label for="edit-amount" class="block text-xs font-bold text-ink/70 mb-1">金額 (NT$)</label>
+            <input id="edit-amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" enterkeyhint="next"
+              class="w-full h-12 px-3.5 rounded-2xl bg-white border-2 border-ink text-2xl font-black tabular-nums text-ink focus:outline-none focus:ring-2 focus:ring-sky" />
+          </div>
+
+          <!-- 備註 -->
+          <div>
+            <label for="edit-note" class="block text-xs font-bold text-ink/70 mb-1">備註</label>
+            <input id="edit-note" type="text" maxlength="50" enterkeyhint="done" placeholder="輸入備註（選填，如：買午餐）"
+              class="w-full h-11 px-3.5 rounded-2xl bg-white border-2 border-ink text-[16px] font-medium text-ink focus:outline-none focus:ring-2 focus:ring-sky" />
+          </div>
+
+          <!-- 分類 -->
+          <div>
+            <span class="block text-xs font-bold text-ink/70 mb-1.5">分類</span>
+            <div id="edit-category-pills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 日期 -->
+          <div>
+            <label for="edit-date" class="block text-xs font-bold text-ink/70 mb-1">日期</label>
+            <div class="relative overflow-hidden rounded-2xl">
+              <div class="w-full h-11 px-3.5 rounded-2xl bg-white border-2 border-ink flex items-center justify-between text-[16px] font-bold text-ink">
+                <span id="edit-date-display" class="tabular-nums">2026-12-09</span>
+                <span>📅</span>
+              </div>
+              <input id="edit-date" type="date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 固定底部操作列 -->
+        <div class="flex items-center gap-2.5 px-5 py-3.5 border-t-2 border-ink/10 bg-cream shrink-0">
           <button id="delete-in-modal-btn" type="button"
             class="neo-btn h-12 px-4 rounded-2xl bg-coral text-ink font-black text-sm shrink-0">
             刪除
           </button>
-          <button type="submit"
+          <button id="submit-edit-btn" type="submit"
             class="neo-btn flex-1 h-12 rounded-2xl bg-sky text-ink font-black text-base">
             儲存變更
           </button>
@@ -437,8 +429,8 @@
   </div>
 
   <!-- 設定與資料安全 Modal -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center p-4 bg-ink/45 backdrop-blur-[2px] animate-backdrop">
-    <div class="neo-card-lg animate-modal w-full max-w-[428px] rounded-[24px] bg-cream p-5 space-y-5 max-h-[88vh] overflow-y-auto">
+  <div id="settings-modal" class="hidden fixed inset-x-0 top-0 z-40 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-ink/50 animate-backdrop" style="height: 100dvh;">
+    <div class="neo-card-lg animate-modal modal-scroll-area w-full max-w-[428px] max-h-full rounded-[24px] bg-cream p-5 space-y-5 overflow-y-auto" style="margin-top: max(6px, env(safe-area-inset-top));">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-ink">⚙️ 設定與資料備份</h3>
         <button id="close-settings-btn" type="button" aria-label="關閉設定"
@@ -459,7 +451,7 @@
         </div>
       </div>
 
-      <!-- 2. 加入 iPhone 主畫面提示（非獨立模式時顯示） -->
+      <!-- 2. 加入 iPhone 主畫面提示 -->
       <div id="ios-install-tip" class="rounded-2xl bg-sky/40 border-2 border-ink p-3.5 text-xs leading-relaxed text-ink space-y-1">
         <div class="font-black text-sm">📱 變成 iPhone 專屬 App</div>
         <p class="font-medium">在 Safari 點選底部中間的「分享」圖示 ⬆️，往下滑點選<strong>「加入主畫面」</strong>，就能從桌面直接全螢幕開啟記帳！</p>
@@ -495,7 +487,7 @@
           </label>
         </div>
 
-        <!-- 貼上 JSON 備份碼還原（方便手機直接貼上） -->
+        <!-- 貼上 JSON 備份碼還原 -->
         <div class="pt-1">
           <button id="toggle-paste-import-btn" type="button"
             class="text-xs font-bold text-ink/70 underline underline-offset-4">
@@ -512,17 +504,16 @@
         </div>
       </div>
 
-      <!-- 4. 重置本月紀錄（內嵌二次確認，不使用瀏覽器 confirm） -->
+      <!-- 4. 重置本月紀錄 -->
       <div class="neo-card rounded-2xl bg-[#FEF2F2] p-4 space-y-2.5">
         <div class="text-sm font-black text-ink">重置目前月份紀錄</div>
-        <p id="reset-month-desc" class="text-xs font-medium text-ink/70">清空 2026年 11月 的所有花費紀錄，餘額將恢復為預算上限（不影響其他月份）。</p>
+        <p id="reset-month-desc" class="text-xs font-medium text-ink/70">清空本月份的所有花費紀錄，餘額將恢復為預算上限（不影響其他月份）。</p>
 
         <button id="trigger-reset-month-btn" type="button"
           class="neo-btn w-full h-11 rounded-xl bg-coral text-ink font-black text-sm">
           清空本月花費紀錄
         </button>
 
-        <!-- 二次確認區塊 -->
         <div id="reset-confirm-box" class="hidden space-y-2 pt-1">
           <div class="text-xs font-black text-red-700">⚠️ 確定要清空這個月的所有紀錄嗎？清空後可用「復原」或備份檔救回。</div>
           <div class="flex gap-2">
@@ -541,14 +532,6 @@
   </div>
 
   <script>
-    /**
-     * 14,000 倒數記帳 - 主應用程式邏輯
-     * ------------------------------------------------------------
-     * 設計重點：
-     * 1. 資料依 YYYY-MM 分月儲存於 localStorage，跨月自動從預算上限開始倒數。
-     * 2. 所有日期皆以使用者裝置本地時間計算（避免 UTC+8 凌晨跨日誤差）。
-     * 3. 支援即時扣款動畫、復原防誤刪、分類統計、CSV（含 BOM）與 JSON 雙備份。
-     */
     (function () {
       'use strict';
 
@@ -573,44 +556,37 @@
         return String(n).padStart(2, '0');
       }
 
-      /** 取得本地今日 YYYY-MM-DD */
       function getLocalTodayStr() {
         const now = new Date();
         return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
       }
 
-      /** 取得本地本月 YYYY-MM */
       function getLocalCurrentMonthKey() {
         const now = new Date();
         return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
       }
 
-      /** 取得本地現在時間 HH:mm */
       function getLocalTimeStr() {
         const now = new Date();
         return `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
       }
 
-      /** 取得指定月份總天數 */
       function getDaysInMonth(monthKey) {
         const [year, month] = monthKey.split('-').map(Number);
         return new Date(year, month, 0).getDate();
       }
 
-      /** 月份加減 offset 個月 */
       function shiftMonthKey(monthKey, offset) {
         const [year, month] = monthKey.split('-').map(Number);
         const date = new Date(year, month - 1 + offset, 1);
         return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
       }
 
-      /** 格式化月份標籤（如：2026年 11月） */
       function formatMonthLabel(monthKey) {
         const [year, month] = monthKey.split('-').map(Number);
         return `${year}年 ${month}月`;
       }
 
-      /** 格式化日期分組標題（如：今天 · 11/25 (三)） */
       function formatDateGroupHeader(dateStr) {
         const todayStr = getLocalTodayStr();
         const yesterdayDate = new Date();
@@ -627,7 +603,6 @@
         return md;
       }
 
-      /** 格式化金額（處理負數呈現為 -$350） */
       function formatCurrency(num) {
         const rounded = Math.round(num);
         if (rounded < 0) {
@@ -636,12 +611,10 @@
         return `$${rounded.toLocaleString('zh-TW')}`;
       }
 
-      /** 依 ID 查詢分類物件 */
       function getCategoryById(id) {
         return CATEGORIES.find((c) => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
       }
 
-      /** 過濾非數字字元並回傳正整數 */
       function parsePositiveInt(raw) {
         const digits = String(raw || '').replace(/[^\d]/g, '');
         if (!digits) return 0;
@@ -649,7 +622,6 @@
         return Number.isFinite(val) ? val : 0;
       }
 
-      /** 防止 XSS 的安全 HTML 轉義 */
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -662,15 +634,16 @@
       /* ======================== 應用程式狀態 ======================== */
       let state = loadState();
       let viewingMonthKey = getLocalCurrentMonthKey();
-      let editingMonthKey = null; // 鎖定編輯當下的所屬月份，避免狀態錯位
-      let selectedCategoryId = null; // null 表示未特別指定，送出時歸類為「其他」
+      let editingMonthKey = null;
+      let selectedCategoryId = null;
       let editSelectedCategoryId = 'other';
       let isSummaryOpen = false;
-      let displayedRemaining = null; // 用於平滑數字倒數動畫
+      let displayedRemaining = null;
       let animFrameId = null;
       let toastTimer = null;
       let undoCallback = null;
-      let savedScrollY = 0; // 開啟彈窗前記錄捲動位置，關閉鍵盤後還原避免 iOS 視窗偏移
+      let savedScrollY = 0;
+
       function createInitialState() {
         return {
           defaultBudget: DEFAULT_BUDGET,
@@ -710,7 +683,6 @@
         }
       }
 
-      /** 取得指定月份的預算（若該月未個別設定，則使用預設預算） */
       function getMonthBudget(monthKey) {
         if (state.monthBudgets && typeof state.monthBudgets[monthKey] === 'number' && state.monthBudgets[monthKey] > 0) {
           return state.monthBudgets[monthKey];
@@ -718,7 +690,6 @@
         return state.defaultBudget;
       }
 
-      /** 取得指定月份的花費陣列 */
       function getMonthExpenses(monthKey) {
         return Array.isArray(state.expenses[monthKey]) ? state.expenses[monthKey] : [];
       }
@@ -765,6 +736,7 @@
         expenseListContainer: document.getElementById('expense-list-container'),
 
         toastContainer: document.getElementById('toast-container'),
+        toastPill: document.getElementById('toast-pill'),
         toastMessage: document.getElementById('toast-message'),
         toastUndoBtn: document.getElementById('toast-undo-btn'),
 
@@ -813,6 +785,8 @@
 
         el.toastContainer.classList.remove('opacity-0', 'translate-y-4');
         el.toastContainer.classList.add('opacity-100', 'translate-y-0');
+        el.toastPill.classList.remove('pointer-events-none');
+        el.toastPill.classList.add('pointer-events-auto');
 
         toastTimer = setTimeout(() => {
           hideToast();
@@ -824,6 +798,8 @@
         undoCallback = null;
         el.toastContainer.classList.add('opacity-0', 'translate-y-4');
         el.toastContainer.classList.remove('opacity-100', 'translate-y-0');
+        el.toastPill.classList.add('pointer-events-none');
+        el.toastPill.classList.remove('pointer-events-auto');
       }
 
       el.toastUndoBtn.addEventListener('click', () => {
@@ -852,7 +828,6 @@
         function step(now) {
           const elapsed = now - startTime;
           const progress = Math.min(elapsed / duration, 1);
-          // easeOutCubic 曲線讓數字減速停靠更自然
           const eased = 1 - Math.pow(1 - progress, 3);
           const current = Math.round(startValue + diff * eased);
           el.remainingAmount.textContent = formatCurrency(current);
@@ -896,11 +871,13 @@
         }
       }
 
-      /** 同步輸入表單的預設日期（切到本月為今天，切到歷史月份為該月最後一天） */
       function syncFormDateToViewingMonth() {
         const currentMonthKey = getLocalCurrentMonthKey();
         if (viewingMonthKey === currentMonthKey) {
           el.dateInput.value = getLocalTodayStr();
+        } else if (viewingMonthKey > currentMonthKey) {
+          // 切換到未來月份（預先支出）時，預設帶入該月 1 號
+          el.dateInput.value = `${viewingMonthKey}-01`;
         } else {
           const lastDay = getDaysInMonth(viewingMonthKey);
           el.dateInput.value = `${viewingMonthKey}-${pad2(lastDay)}`;
@@ -911,14 +888,13 @@
       function renderAll(animateBalance = true) {
         const currentMonthKey = getLocalCurrentMonthKey();
         const isCurrentMonth = viewingMonthKey === currentMonthKey;
+        const isFutureMonth = viewingMonthKey > currentMonthKey;
         const todayStr = getLocalTodayStr();
 
-        // 1. 頂部月份列
         el.currentMonthText.textContent = formatMonthLabel(viewingMonthKey);
         el.backToTodayBadge.classList.toggle('hidden', isCurrentMonth);
-        el.nextMonthBtn.disabled = viewingMonthKey >= currentMonthKey;
+        el.nextMonthBtn.disabled = false;
 
-        // 2. 計算財務數據
         const budget = getMonthBudget(viewingMonthKey);
         const expenses = getMonthExpenses(viewingMonthKey);
         const totalSpent = expenses.reduce((sum, item) => sum + item.amount, 0);
@@ -926,33 +902,35 @@
         const ratio = budget > 0 ? remaining / budget : 0;
         const percentLeft = Math.round(ratio * 100);
 
-        // 3. 更新 Hero 卡片色彩狀態
-        let cardBg = '#ECFDF5';    // 淡薄荷（健康）
-        let barColor = '#A7F3D0';  // 薄荷綠
+        let cardBg = '#ECFDF5';
+        let barColor = '#A7F3D0';
         let badgeBg = '#A7F3D0';
         let badgeText = '預算充裕 ✨';
         let amountTextClass = 'text-ink';
 
         if (remaining < 0) {
-          cardBg = '#FEF2F2';      // 柔和紅警示
+          cardBg = '#FEF2F2';
           barColor = '#F87171';
           badgeBg = '#FCA5A5';
-          badgeText = '本月已超支 🚨';
+          badgeText = isCurrentMonth ? '本月已超支 🚨' : '當月已超支 🚨';
           amountTextClass = 'text-red-600';
         } else if (ratio < 0.2) {
-          cardBg = '#FFF7ED';      // 柔和珊瑚橘
+          cardBg = '#FFF7ED';
           barColor = '#FCA5A5';
           badgeBg = '#FCA5A5';
           badgeText = '荷包告急 🔥';
         } else if (ratio <= 0.5) {
-          cardBg = '#FEFCE8';      // 柔和鵝黃
+          cardBg = '#FEFCE8';
           barColor = '#FEF08A';
           badgeBg = '#FEF08A';
           badgeText = '花費過半囉 💛';
         }
 
         el.heroCard.style.backgroundColor = cardBg;
-        el.heroTitleLabel.textContent = isCurrentMonth ? '本月剩餘' : `${Number(viewingMonthKey.split('-')[1])}月結餘`;
+        const monthNum = Number(viewingMonthKey.split('-')[1]);
+        el.heroTitleLabel.textContent = isCurrentMonth
+          ? '本月剩餘'
+          : (isFutureMonth ? `${monthNum}月剩餘` : `${monthNum}月結餘`);
         el.heroBudgetHint.textContent = `預算 ${formatCurrency(budget)}`;
         el.statusBadge.textContent = badgeText;
         el.statusBadge.style.backgroundColor = badgeBg;
@@ -965,7 +943,6 @@
           el.remainingAmount.textContent = formatCurrency(remaining);
         }
 
-        // 進度條
         if (remaining < 0) {
           const overPct = Math.round((Math.abs(remaining) / budget) * 100);
           el.progressLabelLeft.textContent = '已超出預算';
@@ -980,7 +957,6 @@
           el.progressBarFill.style.backgroundColor = barColor;
         }
 
-        // 4. 三欄精簡統計
         el.statSpent.textContent = formatCurrency(totalSpent);
         el.statSpentSub.textContent = `共 ${expenses.length} 筆`;
 
@@ -1000,8 +976,18 @@
           el.statDailyLabel.textContent = '剩餘日均';
           el.statDaily.textContent = formatCurrency(dailyAllowance);
           el.statDailySub.textContent = `剩 ${remainingDays} 天`;
+        } else if (isFutureMonth) {
+          const avgPerTx = expenses.length > 0 ? Math.round(totalSpent / expenses.length) : 0;
+          const projectedDaily = remaining > 0 ? Math.floor(remaining / daysInMonth) : 0;
+
+          el.statTodayLabel.textContent = '單筆平均';
+          el.statToday.textContent = formatCurrency(avgPerTx);
+          el.statTodaySub.textContent = '預先記帳';
+
+          el.statDailyLabel.textContent = '預計日均';
+          el.statDaily.textContent = formatCurrency(projectedDaily);
+          el.statDailySub.textContent = `共 ${daysInMonth} 天`;
         } else {
-          // 歷史月份顯示：當月單筆均價 & 當月日均花費
           const avgPerTx = expenses.length > 0 ? Math.round(totalSpent / expenses.length) : 0;
           const avgPerDay = Math.round(totalSpent / daysInMonth);
 
@@ -1014,7 +1000,6 @@
           el.statDailySub.textContent = `共 ${daysInMonth} 天`;
         }
 
-        // 5. 分類膠囊（新增表單）
         const renderMainCategoryPills = () => {
           renderCategoryPills(el.categoryPills, selectedCategoryId, (catId) => {
             selectedCategoryId = selectedCategoryId === catId ? null : catId;
@@ -1023,13 +1008,11 @@
         };
         renderMainCategoryPills();
 
-        // 6. 明細清單與分類統計
         el.listCountBadge.textContent = `${expenses.length} 筆`;
         renderCategorySummary(expenses, totalSpent);
         renderExpenseList(expenses);
       }
 
-      /** 渲染分類佔比統計 */
       function renderCategorySummary(expenses, totalSpent) {
         if (expenses.length === 0) {
           el.toggleSummaryBtn.classList.add('hidden');
@@ -1072,7 +1055,6 @@
           .join('');
       }
 
-      /** 渲染依日期分組的明細清單 */
       function renderExpenseList(expenses) {
         if (expenses.length === 0) {
           el.expenseListContainer.innerHTML = `
@@ -1089,7 +1071,6 @@
           return;
         }
 
-        // 依日期分組並由新到舊排序
         const groups = {};
         expenses.forEach((item) => {
           if (!groups[item.date]) groups[item.date] = [];
@@ -1100,7 +1081,6 @@
 
         el.expenseListContainer.innerHTML = sortedDates
           .map((dateStr) => {
-            // 同一天內依建立時間由新到舊排序
             const items = groups[dateStr].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             const dayTotal = items.reduce((s, x) => s + x.amount, 0);
 
@@ -1176,7 +1156,6 @@
         state.expenses[monthKey].push(newItem);
         saveState();
 
-        // 若補記的是別的月份，自動切換過去讓使用者看到結果
         const switchedMonth = monthKey !== viewingMonthKey;
         if (switchedMonth) {
           viewingMonthKey = monthKey;
@@ -1188,12 +1167,12 @@
         const budget = getMonthBudget(monthKey);
         const totalSpent = getMonthExpenses(monthKey).reduce((s, x) => s + x.amount, 0);
         const remaining = budget - totalSpent;
-        const monthPrefix = switchedMonth ? `${formatMonthLabel(monthKey)} ` : '本月';
+        const isCurrentMonth = monthKey === getLocalCurrentMonthKey();
+        const monthPrefix = isCurrentMonth ? '本月' : `${formatMonthLabel(monthKey)} `;
 
         showToast(
           `已扣 ${formatCurrency(amount)}，${monthPrefix}剩餘 ${formatCurrency(remaining)}`,
           () => {
-            // 復原剛新增的那一筆
             state.expenses[monthKey] = getMonthExpenses(monthKey).filter((x) => x.id !== newItem.id);
             saveState();
             renderAll(true);
@@ -1219,6 +1198,42 @@
           renderAll(true);
           showToast('已復原該筆紀錄');
         });
+      }
+
+      /* ======================== iOS 彈窗視窗與鍵盤適配 ======================== */
+      function lockBackgroundForModal() {
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.documentElement.classList.add('modal-open');
+        document.body.classList.add('modal-open');
+      }
+
+      function unlockBackgroundForModal() {
+        const anyOpen = !el.editModal.classList.contains('hidden') || !el.settingsModal.classList.contains('hidden');
+        if (!anyOpen) {
+          document.documentElement.classList.remove('modal-open');
+          document.body.classList.remove('modal-open');
+          requestAnimationFrame(() => {
+            window.scrollTo(0, savedScrollY);
+          });
+        }
+      }
+
+      function syncModalViewport() {
+        const vv = window.visualViewport;
+        const heightStr = vv ? `${Math.round(vv.height)}px` : '100dvh';
+        const topStr = vv ? `${Math.round(vv.offsetTop)}px` : '0px';
+
+        [el.editModal, el.settingsModal].forEach((modal) => {
+          if (!modal.classList.contains('hidden')) {
+            modal.style.height = heightStr;
+            modal.style.top = topStr;
+          }
+        });
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncModalViewport);
+        window.visualViewport.addEventListener('scroll', syncModalViewport);
       }
 
       function openEditModal(id) {
@@ -1248,49 +1263,12 @@
       }
 
       function closeEditModal() {
-        // 先主動收起 iPhone 虛擬鍵盤，再關閉彈窗並復原畫面位置
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
         el.editModal.classList.add('hidden');
         editingMonthKey = null;
         unlockBackgroundForModal();
-      }
-
-      /* ======================== iOS 彈窗視窗與鍵盤適配 ======================== */
-      function lockBackgroundForModal() {
-        savedScrollY = window.scrollY || window.pageYOffset || 0;
-        document.body.classList.add('modal-open');
-      }
-
-      function unlockBackgroundForModal() {
-        const anyOpen = !el.editModal.classList.contains('hidden') || !el.settingsModal.classList.contains('hidden');
-        if (!anyOpen) {
-          document.body.classList.remove('modal-open');
-          // 延遲一幀恢復捲動位置，防止 iOS Safari 關閉鍵盤後畫面停在偏移處
-          requestAnimationFrame(() => {
-            window.scrollTo(0, savedScrollY);
-          });
-        }
-      }
-
-      /** 讓彈窗高度即時貼合 iPhone 鍵盤上方的可視區域（VisualViewport） */
-      function syncModalViewport() {
-        const vv = window.visualViewport;
-        const heightStr = vv ? `${Math.round(vv.height)}px` : '100dvh';
-        const topStr = vv ? `${Math.round(vv.offsetTop)}px` : '0px';
-
-        [el.editModal, el.settingsModal].forEach((modal) => {
-          if (!modal.classList.contains('hidden')) {
-            modal.style.height = heightStr;
-            modal.style.top = topStr;
-          }
-        });
-      }
-
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncModalViewport);
-        window.visualViewport.addEventListener('scroll', syncModalViewport);
       }
 
       /* ======================== 設定與備份匯入／匯出 ======================== */
@@ -1302,7 +1280,6 @@
         el.pasteImportArea.classList.add('hidden');
         el.importJsonText.value = '';
 
-        // 若已在主畫面獨立模式開啟，隱藏安裝提示
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         el.iosInstallTip.classList.toggle('hidden', isStandalone);
 
@@ -1319,31 +1296,6 @@
         unlockBackgroundForModal();
       }
 
-      function closeEditModal() {
-        el.editModal.classList.add('hidden');
-      }
-
-      /* ======================== 設定與備份匯入／匯出 ======================== */
-      function openSettingsModal() {
-        el.budgetSettingInput.value = String(getMonthBudget(viewingMonthKey));
-        el.resetMonthDesc.textContent = `清空 ${formatMonthLabel(viewingMonthKey)} 的所有花費紀錄，餘額將恢復為預算上限（不影響其他月份）。`;
-        el.resetConfirmBox.classList.add('hidden');
-        el.triggerResetMonthBtn.classList.remove('hidden');
-        el.pasteImportArea.classList.add('hidden');
-        el.importJsonText.value = '';
-
-        // 若已在主畫面獨立模式開啟，隱藏安裝提示
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        el.iosInstallTip.classList.toggle('hidden', isStandalone);
-
-        el.settingsModal.classList.remove('hidden');
-      }
-
-      function closeSettingsModal() {
-        el.settingsModal.classList.add('hidden');
-      }
-
-      /** 觸發檔案下載 */
       function downloadFile(content, filename, mimeType) {
         try {
           const blob = new Blob([content], { type: mimeType });
@@ -1362,7 +1314,6 @@
         }
       }
 
-      /** 匯出 UTF-8 with BOM CSV 檔（相容 Excel / Google Sheets） */
       function exportCsv() {
         const allRows = [];
         const monthKeys = Object.keys(state.expenses).sort((a, b) => b.localeCompare(a));
@@ -1396,13 +1347,11 @@
           ...allRows.map((r) => [r.date, r.time, r.category, r.note, r.amount, r.month].map(csvEscape).join(','))
         ];
 
-        // 加上 UTF-8 BOM (\uFEFF) 避免中文在 Excel 開啟變成亂碼
         const csvContent = '\uFEFF' + lines.join('\r\n');
         const ok = downloadFile(csvContent, `倒數記帳明細_${getLocalTodayStr()}.csv`, 'text/csv;charset=utf-8;');
         if (ok) showToast('📑 已匯出 CSV 帳本');
       }
 
-      /** 匯出完整 JSON 備份 */
       function exportJson() {
         const payload = JSON.stringify({
           app: '14000-budget-countdown',
@@ -1415,7 +1364,6 @@
         if (ok) showToast('💾 已下載 JSON 備份檔');
       }
 
-      /** 複製 JSON 備份碼（使用 execCommand 相容 iFrame 與 iOS Safari） */
       function copyJsonToClipboard() {
         const payload = JSON.stringify({
           app: '14000-budget-countdown',
@@ -1450,7 +1398,6 @@
         }
       }
 
-      /** 驗證並匯入 JSON 備份資料 */
       function importJsonString(rawText) {
         try {
           const parsed = JSON.parse(rawText);
@@ -1488,8 +1435,6 @@
       }
 
       /* ======================== 事件監聽綁定 ======================== */
-
-      // 月份切換
       el.prevMonthBtn.addEventListener('click', () => {
         viewingMonthKey = shiftMonthKey(viewingMonthKey, -1);
         displayedRemaining = null;
@@ -1498,8 +1443,6 @@
       });
 
       el.nextMonthBtn.addEventListener('click', () => {
-        const currentMonthKey = getLocalCurrentMonthKey();
-        if (viewingMonthKey >= currentMonthKey) return;
         viewingMonthKey = shiftMonthKey(viewingMonthKey, 1);
         displayedRemaining = null;
         syncFormDateToViewingMonth();
@@ -1515,7 +1458,6 @@
         renderAll(false);
       });
 
-      // 金額欄輸入淨化（只保留數字）
       el.amountInput.addEventListener('input', () => {
         const cleaned = el.amountInput.value.replace(/[^\d]/g, '');
         el.amountInput.value = cleaned;
@@ -1530,7 +1472,6 @@
 
       el.dateInput.addEventListener('change', updateDateDisplayPill);
 
-      // 送出扣款表單
       el.expenseForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const amount = parsePositiveInt(el.amountInput.value);
@@ -1550,24 +1491,20 @@
           date
         });
 
-        // 清空輸入欄，準備下一筆快速輸入
         el.amountInput.value = '';
         el.clearAmountBtn.classList.add('hidden');
         el.noteInput.value = '';
         selectedCategoryId = null;
-        // 收起手機鍵盤讓使用者清楚看到餘額倒數變化
         el.amountInput.blur();
         el.noteInput.blur();
         renderAll(true);
       });
 
-      // 分類統計收合
       el.toggleSummaryBtn.addEventListener('click', () => {
         isSummaryOpen = !isSummaryOpen;
         renderAll(false);
       });
 
-      // 明細列點擊（編輯）與快捷刪除按鈕事件委派
       el.expenseListContainer.addEventListener('click', (e) => {
         const deleteBtn = e.target.closest('.quick-delete-btn');
         if (deleteBtn) {
@@ -1638,7 +1575,6 @@
         if (newMonthKey === sourceMonthKey) {
           oldList[idx] = updatedItem;
         } else {
-          // 日期改到別的月份時自動搬移分桶
           oldList.splice(idx, 1);
           if (!Array.isArray(state.expenses[newMonthKey])) state.expenses[newMonthKey] = [];
           state.expenses[newMonthKey].push(updatedItem);
@@ -1670,13 +1606,13 @@
 
         const currentMonthKey = getLocalCurrentMonthKey();
         state.monthBudgets[viewingMonthKey] = newBudget;
-        // 若正在設定當月預算，也同步更新未來的預設月預算
         if (viewingMonthKey === currentMonthKey) {
           state.defaultBudget = newBudget;
         }
         saveState();
         renderAll(true);
-        showToast(`✅ 本月預算已更新為 ${formatCurrency(newBudget)}`);
+        const monthLabel = viewingMonthKey === currentMonthKey ? '本月' : formatMonthLabel(viewingMonthKey);
+        showToast(`✅ ${monthLabel}預算已更新為 ${formatCurrency(newBudget)}`);
       });
 
       el.exportCsvBtn.addEventListener('click', exportCsv);
@@ -1711,7 +1647,7 @@
         importJsonString(text);
       });
 
-      // 重置本月紀錄（二次確認流程）
+      // 重置本月紀錄
       el.triggerResetMonthBtn.addEventListener('click', () => {
         const items = getMonthExpenses(viewingMonthKey);
         if (items.length === 0) {
@@ -1743,7 +1679,7 @@
         });
       });
 
-      // 監聽頁面重新回到前景（若放著跨過月底，自動偵測並更新本月）
+      // 跨月自動偵測重置
       let lastKnownMonthKey = getLocalCurrentMonthKey();
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
